@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proceso de Consignaciones: Sierra Gorda</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Roboto', sans-serif; background-color: #F8FAFC; color: #1E293B; }
+        
+        /* Chart Container Styling - Mandatory for Responsiveness */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container { height: 350px; }
+        }
+
+        /* Custom Flowchart Connectors (Pure CSS - No SVG) */
+        .flow-line-vertical {
+            width: 4px;
+            background-color: #CBD5E1;
+            margin: 0 auto;
+            height: 40px;
+        }
+        .flow-arrow-down {
+            width: 0; 
+            height: 0; 
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 15px solid #CBD5E1;
+            margin: 0 auto;
+        }
+        /* Palette Classes */
+        .bg-primary { background-color: #2563EB; } /* Vibrant Blue */
+        .text-primary { color: #2563EB; }
+        .bg-secondary { background-color: #EA580C; } /* Vibrant Orange */
+        .text-secondary { color: #EA580C; }
+        .bg-accent { background-color: #10B981; } /* Emerald Green */
+        .bg-danger { background-color: #EF4444; } /* Red */
+    </style>
+    <!-- 
+        Palette Selected: Vibrant Corporate (Blue/Orange)
+        Source Material Analysis:
+        - Topic: Consignment Process (No PO)
+        - Frequency: SOH (2x/mo), Consumption (4x/mo)
+        - Key Steps: Report -> Consumption -> Min/Max -> Dispatch -> Validation -> Invoice
+        - Visualization Plan:
+            1. Intro/Header
+            2. Bar Chart: Report Frequencies
+            3. HTML Flowchart: Process Logic
+            4. Doughnut Chart: Responsibility Distribution
+    -->
+</head>
+<body class="bg-slate-50">
+
+    <!-- Header Section -->
+    <header class="bg-gradient-to-r from-blue-700 to-blue-500 text-white py-12 px-4 shadow-lg">
+        <div class="max-w-6xl mx-auto text-center">
+            <h1 class="text-4xl md:text-5xl font-extrabold mb-4 tracking-tight">FLUJO DE CONSIGNACIONES</h1>
+            <h2 class="text-2xl md:text-3xl font-light opacity-90">Modelo Sierra Gorda (Sin Orden de Compra)</h2>
+            <p class="mt-6 max-w-2xl mx-auto text-blue-100 text-lg">
+                Visualización integral del ciclo logístico, desde el reporte de inventario hasta la facturación final, asegurando el control de stock y la reposición continua.
+            </p>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="max-w-7xl mx-auto px-4 py-12 grid grid-cols-1 md:grid-cols-2 gap-12">
+
+        <!-- Section 1: Process Overview & Frequency -->
+        <section class="col-span-1 md:col-span-2">
+            <div class="bg-white rounded-2xl shadow-md p-8 border-l-8 border-blue-600">
+                <h3 class="text-2xl font-bold text-gray-800 mb-4">Resumen Ejecutivo del Ciclo</h3>
+                <p class="text-gray-600 mb-6 leading-relaxed">
+                    El modelo de consignación para Sierra Gorda opera bajo un esquema de "No Purchase Order", basándose estrictamente en reportes de consumo periódicos. Este sistema requiere una sincronización precisa entre el personal de bodega, el sistema Oracle y el equipo de facturación (CSR) para mantener el flujo de materiales sin interrupciones financieras.
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+                    <div class="p-4 bg-blue-50 rounded-xl">
+                        <span class="block text-4xl font-bold text-blue-600">2x</span>
+                        <span class="text-sm font-semibold text-gray-500 uppercase">Reporte SOH (Mensual)</span>
+                    </div>
+                    <div class="p-4 bg-orange-50 rounded-xl">
+                        <span class="block text-4xl font-bold text-orange-600">4x</span>
+                        <span class="text-sm font-semibold text-gray-500 uppercase">Ingreso Consumo (Mensual)</span>
+                    </div>
+                    <div class="p-4 bg-green-50 rounded-xl">
+                        <span class="block text-4xl font-bold text-green-600">100%</span>
+                        <span class="text-sm font-semibold text-gray-500 uppercase">Validación Cliente</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Frequency Visualization (Bar Chart) -->
+        <section class="col-span-1 bg-white rounded-2xl shadow-md p-6">
+            <h3 class="text-xl font-bold text-gray-800 mb-2 border-b pb-2">Frecuencia de Actividades Críticas</h3>
+            <p class="text-sm text-gray-500 mb-6">Comparativa de la periodicidad mensual de los reportes clave.</p>
+            
+            <!-- Chart Container -->
+            <div class="chart-container">
+                <canvas id="frequencyChart"></canvas>
+            </div>
+            
+            <div class="mt-4 text-sm text-gray-600 bg-gray-50 p-3 rounded border border-gray-200">
+                <strong>Análisis:</strong> El "Ingreso de Consumo" en Oracle es la actividad más frecuente (semanal), actuando como el motor principal del sistema, mientras que el reporte de "Stock on Hand" (SOH) sirve como auditoría quincenal.
+            </div>
+        </section>
+
+        <!-- Section 3: Stakeholder Responsibility (Doughnut Chart) -->
+        <section class="col-span-1 bg-white rounded-2xl shadow-md p-6">
+            <h3 class="text-xl font-bold text-gray-800 mb-2 border-b pb-2">Distribución de Responsabilidades</h3>
+            <p class="text-sm text-gray-500 mb-6">Participación estimada por rol en el ciclo completo.</p>
+            
+            <!-- Chart Container -->
+            <div class="chart-container">
+                <canvas id="stakeholderChart"></canvas>
+            </div>
+
+            <div class="mt-4 text-sm text-gray-600 bg-gray-50 p-3 rounded border border-gray-200">
+                <strong>Stakeholders:</strong> La carga operativa se distribuye principalmente entre Bodega (Reportes) y Logística/Sistema (Reposición y Despacho), con puntos de control críticos por parte del Cliente y CSR.
+            </div>
+        </section>
+
+        <!-- Section 4: Detailed Logic Flow (HTML Diagram) -->
+        <section class="col-span-1 md:col-span-2">
+            <div class="bg-white rounded-2xl shadow-xl p-8 overflow-hidden relative">
+                <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-blue-500 to-orange-500"></div>
+                <h3 class="text-3xl font-bold text-center text-gray-800 mb-10">Mapa Lógico del Proceso</h3>
+
+                <!-- Flowchart Container -->
+                <div class="flex flex-col items-center max-w-3xl mx-auto">
+                    
+                    <!-- Step 1: Start -->
+                    <div class="w-64 bg-gray-100 border-2 border-gray-400 text-gray-700 font-bold p-4 rounded-full text-center shadow-sm z-10">
+                        INICIO: Reporte SOH (Excel)<br>
+                        <span class="text-xs font-normal text-gray-500">Bodega (2 veces/mes)</span>
+                    </div>
+
+                    <!-- Arrow -->
+                    <div class="flow-line-vertical"></div>
+                    <div class="flow-arrow-down"></div>
+
+                    <!-- Step 2: Consumption -->
+                    <div class="w-64 bg-blue-50 border-l-4 border-blue-500 p-4 rounded shadow-md text-center z-10">
+                        <h4 class="font-bold text-blue-700">Consumo en Oracle</h4>
+                        <p class="text-xs text-gray-600 mt-1">Sales Order Standard<br>(4 veces/mes)</p>
+                    </div>
+
+                    <!-- Arrow -->
+                    <div class="flow-line-vertical"></div>
+                    <div class="flow-arrow-down"></div>
+
+                    <!-- Decision: Min-Max -->
+                    <div class="relative w-full flex flex-col items-center">
+                        <div class="w-40 h-40 bg-orange-50 border-2 border-orange-400 rotate-45 flex items-center justify-center shadow-lg z-10 mb-8">
+                            <div class="-rotate-45 text-center">
+                                <span class="block font-bold text-orange-800 text-sm">¿Ejecutar Min-Max?</span>
+                                <span class="text-xs text-orange-600">(Reposición)</span>
+                            </div>
+                        </div>
+
+                        <!-- Branch: YES (Logic Handling for layout) -->
+                        <div class="w-full grid grid-cols-2 gap-8 mb-8">
+                            <!-- Left: No Path (Loop back implied visually via text) -->
+                            <div class="text-right pr-4 pt-4 border-r-2 border-dashed border-gray-300">
+                                <span class="text-red-500 font-bold text-sm block mb-2">NO</span>
+                                <p class="text-xs text-gray-400">Continúa monitoreo<br>sin acción de compra.</p>
+                            </div>
+                            
+                            <!-- Right: Yes Path -->
+                            <div class="text-left pl-4 pt-4">
+                                <span class="text-green-600 font-bold text-sm block mb-2">SÍ (Necesario)</span>
+                                
+                                <!-- Sub-process Reposition -->
+                                <div class="bg-white border border-gray-200 p-3 rounded shadow-sm mb-4 w-48">
+                                    <strong class="block text-gray-700 text-xs uppercase tracking-wide">1. Reposición</strong>
+                                    <span class="text-xs text-gray-500">Generar REQ / INT SO</span>
+                                </div>
+                                <div class="bg-white border border-gray-200 p-3 rounded shadow-sm w-48">
+                                    <strong class="block text-gray-700 text-xs uppercase tracking-wide">2. Despacho</strong>
+                                    <span class="text-xs text-gray-500">Internal SO / GDR<br>(Sin Factura aún)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Connector to Final Phase -->
+                    <div class="flow-line-vertical h-12"></div>
+                    <div class="flow-arrow-down"></div>
+
+                    <!-- Step: Final Report -->
+                    <div class="w-72 bg-purple-50 border-l-4 border-purple-500 p-4 rounded shadow-md text-center z-10">
+                        <h4 class="font-bold text-purple-700">Reporte Final Consumo</h4>
+                        <p class="text-xs text-gray-600 mt-1">Validado por ESCO y Cliente</p>
+                    </div>
+
+                    <!-- Arrow -->
+                    <div class="flow-line-vertical"></div>
+                    <div class="flow-arrow-down"></div>
+
+                    <!-- Final Action -->
+                    <div class="w-72 bg-green-50 border-2 border-green-500 p-4 rounded-lg shadow-lg text-center z-10">
+                        <h4 class="font-bold text-green-700 uppercase">Facturación y Cierre</h4>
+                        <ul class="text-xs text-left mt-2 space-y-1 text-green-800 bg-green-100 p-2 rounded">
+                            <li>✓ CSR Ingresa Sales Order</li>
+                            <li>✓ Pick, Pack & Ship Confirm</li>
+                            <li>✓ Generación de Factura</li>
+                        </ul>
+                    </div>
+
+                </div>
+                
+                <div class="mt-12 text-center text-gray-400 text-sm italic">
+                    *El flujo es cíclico y se reinicia con el siguiente reporte de SOH.
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-gray-300 py-8 text-center text-sm">
+        <p>Infografía generada para gestión interna de procesos Sierra Gorda.</p>
+        <p class="mt-2 opacity-50">&copy; 2024 Logística Corporativa</p>
+    </footer>
+
+    <!-- Script for Chart.js -->
+    <script>
+        // --- UTILITY: Label Wrapping Logic (Mandatory) ---
+        function wrapLabel(label, maxLength = 16) {
+            if (label.length <= maxLength) return label;
+            const words = label.split(' ');
+            const lines = [];
+            let currentLine = words[0];
+
+            for (let i = 1; i < words.length; i++) {
+                if ((currentLine + " " + words[i]).length <= maxLength) {
+                    currentLine += " " + words[i];
+                } else {
+                    lines.push(currentLine);
+                    currentLine = words[i];
+                }
+            }
+            lines.push(currentLine);
+            return lines;
+        }
+
+        // --- GLOBAL CHART CONFIG ---
+        Chart.defaults.font.family = "'Roboto', sans-serif";
+        Chart.defaults.color = '#475569';
+        
+        // Common tooltip plugin for multiline support
+        const tooltipPlugin = {
+            tooltip: {
+                callbacks: {
+                    title: function(tooltipItems) {
+                        const item = tooltipItems[0];
+                        let label = item.chart.data.labels[item.dataIndex];
+                        if (Array.isArray(label)) {
+                            return label.join(' ');
+                        } else {
+                            return label;
+                        }
+                    }
+                }
+            }
+        };
+
+        // --- CHART 1: Frequency Bar Chart ---
+        const ctxFrequency = document.getElementById('frequencyChart').getContext('2d');
+        
+        // Data prep with wrapping
+        const freqLabelsRaw = ["Reporte SOH (Excel)", "Ingreso Consumo (Oracle)"];
+        const freqLabels = freqLabelsRaw.map(l => wrapLabel(l));
+
+        new Chart(ctxFrequency, {
+            type: 'bar',
+            data: {
+                labels: freqLabels,
+                datasets: [{
+                    label: 'Frecuencia Mensual (Veces/Mes)',
+                    data: [2, 4],
+                    backgroundColor: [
+                        'rgba(37, 99, 235, 0.8)', // Blue
+                        'rgba(234, 88, 12, 0.8)'  // Orange
+                    ],
+                    borderColor: [
+                        'rgba(37, 99, 235, 1)',
+                        'rgba(234, 88, 12, 1)'
+                    ],
+                    borderWidth: 1,
+                    borderRadius: 8,
+                    barPercentage: 0.6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    ...tooltipPlugin
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: '#E2E8F0' },
+                        title: { display: true, text: 'Eventos por Mes' }
+                    },
+                    x: {
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+
+        // --- CHART 2: Stakeholder Doughnut Chart ---
+        const ctxStakeholder = document.getElementById('stakeholderChart').getContext('2d');
+        
+        const roleLabelsRaw = ["Bodega (Reportes)", "Sistema (Oracle)", "Logística (Despacho)", "Validación (Cliente)", "CSR (Factura)"];
+        const roleLabels = roleLabelsRaw.map(l => wrapLabel(l));
+
+        new Chart(ctxStakeholder, {
+            type: 'doughnut',
+            data: {
+                labels: roleLabels,
+                datasets: [{
+                    label: 'Carga Operativa Estimada',
+                    data: [25, 20, 25, 15, 15], // Estimated distribution based on steps
+                    backgroundColor: [
+                        '#64748B', // Slate (Warehouse)
+                        '#2563EB', // Blue (System)
+                        '#EA580C', // Orange (Logistics)
+                        '#10B981', // Green (Client)
+                        '#8B5CF6'  // Purple (CSR)
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#FFFFFF',
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { 
+                        position: 'bottom',
+                        labels: {
+                            usePointStyle: true,
+                            padding: 15,
+                            font: { size: 11 }
+                        }
+                    },
+                    ...tooltipPlugin
+                },
+                cutout: '60%'
+            }
+        });
+
+    </script>
+</body>
+</html>
